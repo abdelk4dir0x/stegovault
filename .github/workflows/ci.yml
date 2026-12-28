@@ -31,7 +31,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   gui-smoke:
-    name: GUI smoke test (Linux headless)
+    name: GUI smoke test (Linux offscreen)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,16 +39,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install Qt runtime libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libxkbcommon-x11-0 libxcb-icccm4 \
-            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-            libxcb-xinerama0 libxcb-cursor0 libegl1
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Construct all three pages
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
-          xvfb-run -a python -c "import main; from PyQt5.QtWidgets import QApplication; app = QApplication([]); main.init_theme(); w = main.MainWindow(); w.show(); app.processEvents(); assert w.stack.count() == 3; w.close(); print('GUI OK')"
+          python -c "import main; from PyQt5.QtWidgets import QApplication; app = QApplication([]); main.init_theme(); w = main.MainWindow(); w.show(); app.processEvents(); assert w.stack.count() == 3; w.close(); print('GUI OK')"
